@@ -23,7 +23,7 @@ import * as telemetry from 'https://star750716-cyber.github.io/love/admin/teleme
 </script>
 ```
 
-- 按下開始檢測：在原本 setStep('assessment') 前後呼叫 window.WellnessTelemetry?.beginAssessment({allowStorage: 已取得明確保存作答同意的布林值})。開始統計也須符合核准告知。
+- 按下開始檢測：在原本 setStep('assessment') 前後呼叫 window.WellnessTelemetry?.beginAssessment({allowStorage: 已取得明確保存作答同意的布林值})。開始／完成統計也須符合核准告知；若使用者未同意統計，勿啟動 telemetry。
 - 完成檢測（原 submitAndCalculate 中得出 scores、finalTotal、selectedLifeStage 時）：呼叫 await window.WellnessTelemetry?.finishAssessment({questions: QUESTIONS, answers, scores, total: finalTotal, lifeStage: selectedLifeStage, version: '正式核定題庫版本編號'})。應處理錯誤、提示未成功儲存但不影響本地結果。
 - 重新檢測：window.WellnessTelemetry?.resetAssessment()。
 - 題庫需為 {id, dim, text, options:[{val,label}]}，answers 為 id 對應值或複選陣列；保留施測時題目原文及選項文字，避免題庫改版使歷史資料失真。
@@ -31,7 +31,7 @@ import * as telemetry from 'https://star750716-cyber.github.io/love/admin/teleme
 ## 指標定義
 - 瀏覽次數：已成功寫入的 page view 事件，不是獨立訪客。
 - 開始檢測：開始事件的不同 assessmentId 數。
-- 完成份數：成功保存的已同意紀錄，不等於所有人次或不重複自然人。未同意的檢測不保留逐題資料。若要完整的匿名完成數，需另外設計不帶答案的完成事件與適當告知。
-- 完成率：日期區間內開始的檢測，其對應已保存完成紀錄數／開始紀錄數。日期範圍依臺灣時區。
+- 完成檢測人次：成功寫入的不同 assessmentId 完成事件，不等於不重複自然人。未同意保存答案者仍可在允許統計時計入完成事件，不留逐題資料。
+- 完成率：日期區間內開始的檢測，其對應完成事件數／開始紀錄數。日期範圍依臺灣時區。
 - 歷史瀏覽與未曾儲存的逐題答案不能回溯補登。
 - PDF：單筆及篩選結果列印，於系統列印對話框選擇儲存 PDF。CSV 供後續問卷統計。
