@@ -7,13 +7,15 @@ service cloud.firestore {
     && get(/databases/$(database)/documents/wellness_admins/$(request.auth.uid)).data.active == true;
   }
   function anonymous() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+  function testFlag() { return request.resource.data.get('test',false) is bool; }
   match /wellness_admins/{uid} {
    allow get: if signedIn() && request.auth.uid == uid;
    allow list, create, update, delete: if false;
   }
   match /wellness_events/{id} {
    allow read: if isAdmin();
-   allow create: if anonymous() && request.resource.data.keys().hasOnly(['uid','kind','assessmentId','createdAt'])
+   allow create: if anonymous() && testFlag()
+    && request.resource.data.keys().hasOnly(['uid','kind','assessmentId','createdAt','test'])
     && request.resource.data.keys().hasAll(['uid','kind','assessmentId','createdAt'])
     && request.resource.data.uid == request.auth.uid
     && request.resource.data.createdAt == request.time
@@ -24,8 +26,8 @@ service cloud.firestore {
   }
   match /wellness_responses/{id} {
    allow read: if isAdmin();
-   allow create: if anonymous() && id.size() == 36
-    && request.resource.data.keys().hasOnly(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers'])
+   allow create: if anonymous() && testFlag() && id.size() == 36
+    && request.resource.data.keys().hasOnly(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers','test'])
     && request.resource.data.keys().hasAll(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers'])
     && request.resource.data.uid == request.auth.uid && request.resource.data.consent == true
     && request.resource.data.consentVersion == 'wellness-notice-v1'
@@ -36,7 +38,19 @@ service cloud.firestore {
     && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 100
     && request.resource.data.scores is map && request.resource.data.scores.size() <= 6
     && request.resource.data.answers is list && request.resource.data.answers.size() > 0 && request.resource.data.answers.size() <= 80;
-   allow update, delete: if false;
+   allow update: if anonymous() && resource.data.uid == request.auth.uid && resource.data.consent == true
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback','feedbackAt'])
+    && request.resource.data.feedbackAt == request.time
+    && request.resource.data.feedback is map
+    && request.resource.data.feedback.keys().hasOnly(['id','dimension','question','selected'])
+    && request.resource.data.feedback.id == 'result_feedback'
+    && request.resource.data.feedback.dimension == '結果回饋'
+    && request.resource.data.feedback.question == '完成這次財務健檢，你有哪些收穫？（可複選）'
+    && request.resource.data.feedback.selected is list
+    && request.resource.data.feedback.selected.size() <= 5
+    && request.resource.data.feedback.selected.hasOnly(['A. 更了解自己的財務狀況','B. 學到實用的財務觀念','C. 更清楚未來的規劃方向','D. 更願意和家人討論財務','E. 更有動力開始採取行動'])
+    && request.resource.data.feedback.selected.toSet().size() == request.resource.data.feedback.selected.size();
+   allow delete: if false;
   }
   match /{document=**} { allow read, write: if false; }
  }
