@@ -19,7 +19,7 @@ service cloud.firestore {
     && request.resource.data.createdAt == request.time
     && request.resource.data.assessmentId is string
     && ((request.resource.data.kind == 'view' && request.resource.data.assessmentId == '')
-     || (request.resource.data.kind == 'start' && request.resource.data.assessmentId.size() == 36 && id == request.resource.data.assessmentId + '-start'));
+     || (request.resource.data.kind in ['start','complete'] && request.resource.data.assessmentId.size() == 36 && id == request.resource.data.assessmentId + '-' + request.resource.data.kind));
    allow update, delete: if false;
   }
   match /wellness_responses/{id} {
