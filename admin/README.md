@@ -1,3 +1,18 @@
+# 2026-12-16 最新前台部署（使用者上傳的 ChatGPT Sites 原始碼）
+
+- 前台：`wellness/index.html`，原始檔 `index(2).html`（32 道問卷題、人生階段及結果頁獨立複選回饋），保留既有視覺、計分及 Firebase 配對。
+- 正式網站預覽：https://star750716-cyber.github.io/love/wellness/
+- 虛構資料驗收：https://star750716-cyber.github.io/love/wellness/?test=1
+- 後台：https://star750716-cyber.github.io/love/admin/
+- Firebase 新專案：financial-health-fbcef。舊配對專案不變；測試模式不寫入舊配對資料庫。
+- 必須在新專案發布最新版 admin/firestore.rules（新增 test 欄位、回饋更新與正式收集核准條件）；不可以覆蓋舊配對專案規則。
+- 測試：以虛構資料在 ?test=1 頁面勾選兩種同意、完成檢測、在結果頁選擇並點「儲存回饋」，然後在後台選「測試資料」及重新整理，檢查瀏覽、開始、完成、32 題答案、六構面、人生階段、回饋、PDF/CSV 匯出。不得用真實財務資料做測試。
+- 通過權限、問卷、匯出及告知驗收前，不開啟正式收集。正式啟用須同時在新專案 Firestore 由專案管理員建立 wellness_settings/collection 文件，設 productionApproved（boolean）為 true，並將 admin/firebase-config.json 的 productionApproved 設為 true。先把告知草案換成核定版本，確認資料保存期限與權利行使資訊，特別是未成年受測者的處理。
+- 智邦部署時保持 wellness/ 與 admin/ 相對路徑不變；Firebase Authentication 授權正式網域及核准測試網域。GitHub 不儲存真實填答資料。
+- PDF 目前經瀏覽器列印儲存，非直接生成二進位 PDF。尚未實際驗證 Firebase 控制台權限或執行端對端測試。
+
+---
+
 # 家庭財務健康檢測｜管理後台
 
 > 2026-12-16 確認正式部署架構：智邦主機 + Firebase。PHP/MySQL 開發版暫停使用，保留作為備案。既有 Firebase 伴侶配對功能不變。
