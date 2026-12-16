@@ -1,0 +1,32 @@
+{
+  "version": "EXAMPLE_ONLY",
+  "dimensions": [
+    "財務韌性",
+    "收支健康",
+    "儲蓄與未來準備",
+    "投資風險韌性",
+    "財務合拍與家庭溝通",
+    "財務安全與防詐力"
+  ],
+  "questions": [
+    {
+      "id": "example",
+      "dim": "財務韌性",
+      "text": "僅供格式示例，不是正式題目",
+      "scored": true,
+      "multiple": false,
+      "options": [
+        {
+          "val": 0,
+          "label": "示意選項",
+          "score": 0
+        },
+        {
+          "val": 3,
+          "label": "示意選項",
+          "score": 100
+        }
+      ]
+    }
+  ]
+}
