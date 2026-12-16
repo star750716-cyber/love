@@ -1,6 +1,16 @@
 # 家庭財務健康檢測｜管理後台
 
+> 2026-12-16 確認正式部署架構：智邦主機 + Firebase。PHP/MySQL 開發版暫停使用，保留作為備案。既有 Firebase 伴侶配對功能不變。
+
 本目錄獨立部署，不修改既有檢測畫面；尚未連線正式資料庫。不要將實際填答紀錄、管理員密碼或服務帳戶金鑰上傳 GitHub。
+
+## 智邦正式主機部署
+
+- 智邦以 HTTPS 提供原有前台 HTML、CSS、JavaScript、圖片及 `admin/` 管理介面；GitHub 只作原始碼版本管理，不存放真實填答資料。
+- 既有 `family-financial-wellness` Firebase 專案維持伴侶配對；數據管理建議另設專案隔離權限。若使用同一專案，須先取得並審查既有 Firestore 規則，再合併新增集合規則，絕不可直接套用此目錄的完整規則而覆蓋配對權限。
+- 將核定版前台及 `admin/index.html`、`admin/telemetry.js`、`admin/firebase-config.json` 上傳到智邦同一正式網站；前台由 `./admin/telemetry.js` 匯入（依實際檔案目錄調整）。管理後台網址為正式網域加 `/admin/`。
+- Firebase Authentication 加入智邦正式網域及核准測試網域；設定 API key 網域限制與 App Check 時須核對原配對服務相容性。
+- 正式前須由銀行確認外部雲端資料存放區域、跨境傳輸、存取權限、保存期限及資安要求，並完成實際驗收。現有 Firebase 設定保持 disabled，直到規則及權限測試通過。
 
 ## 上線步驟
 
@@ -17,7 +27,7 @@
 
 ```html
 <script type="module">
-import * as telemetry from 'https://star750716-cyber.github.io/love/admin/telemetry.js';
+import * as telemetry from './admin/telemetry.js';
 // 使用者已閱讀且符合核准的瀏覽統計告知／同意時才呼叫：
 // await telemetry.recordView();
 </script>
