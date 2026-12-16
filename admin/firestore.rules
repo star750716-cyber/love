@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn() { return request.auth != null; }
+  function isAdmin() {
+   return signedIn() && exists(/databases/$(database)/documents/wellness_admins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/wellness_admins/$(request.auth.uid)).data.active == true;
+  }
+  function anonymous() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+  match /wellness_admins/{uid} {
+   allow get: if signedIn() && request.auth.uid == uid;
+   allow list, create, update, delete: if false;
+  }
+  match /wellness_events/{id} {
+   allow read: if isAdmin();
+   allow create: if anonymous() && request.resource.data.keys().hasOnly(['uid','kind','assessmentId','createdAt'])
+    && request.resource.data.keys().hasAll(['uid','kind','assessmentId','createdAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.assessmentId is string
+    && ((request.resource.data.kind == 'view' && request.resource.data.assessmentId == '')
+     || (request.resource.data.kind == 'start' && request.resource.data.assessmentId.size() == 36 && id == request.resource.data.assessmentId + '-start'));
+   allow update, delete: if false;
+  }
+  match /wellness_responses/{id} {
+   allow read: if isAdmin();
+   allow create: if anonymous() && id.size() == 36
+    && request.resource.data.keys().hasOnly(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers'])
+    && request.resource.data.keys().hasAll(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers'])
+    && request.resource.data.uid == request.auth.uid && request.resource.data.consent == true
+    && request.resource.data.consentVersion == 'wellness-notice-v1'
+    && request.resource.data.version is string && request.resource.data.version.size() <= 80
+    && request.resource.data.startedAt is timestamp && request.resource.data.startedAt <= request.time
+    && request.resource.data.completedAt == request.time
+    && request.resource.data.lifeStage is string && request.resource.data.lifeStage.size() <= 80
+    && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 100
+    && request.resource.data.scores is map && request.resource.data.scores.size() <= 6
+    && request.resource.data.answers is list && request.resource.data.answers.size() > 0 && request.resource.data.answers.size() <= 80;
+   allow update, delete: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
