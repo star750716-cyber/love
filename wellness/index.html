@@ -33,6 +33,7 @@
 <body>
     <div id="root"></div>
 
+    <script>window.WellnessTelemetryReady = import("../admin/telemetry.js"); window.WellnessTelemetryReady.catch(() => {});</script>
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
 
@@ -971,6 +972,38 @@
             
             const [loadingMsg, setLoadingMsg] = useState('');
             const [feedbackAnswers, setFeedbackAnswers] = useState([]);
+            const [collectionAvailable, setCollectionAvailable] = useState(false);
+            const [testMode, setTestMode] = useState(new URLSearchParams(location.search).get('test') === '1');
+            const [analyticsConsent, setAnalyticsConsent] = useState(false);
+            const [answerConsent, setAnswerConsent] = useState(false);
+            const [saveStatus, setSaveStatus] = useState('');
+            const [feedbackStatus, setFeedbackStatus] = useState('');
+            const [feedbackSaving, setFeedbackSaving] = useState(false);
+            const collectionStarted = useRef(null);
+            const collectionCompleted = useRef(null);
+            useEffect(() => {
+                window.WellnessTelemetryReady.then(t=>t.availability()).then(a=>setCollectionAvailable(a.available)).catch(()=>{});
+            }, []);
+            useEffect(() => {
+                if (collectionAvailable && analyticsConsent) window.WellnessTelemetryReady.then(t=>t.recordView({analyticsConsent:true})).catch(()=>{});
+            }, [collectionAvailable, analyticsConsent]);
+            const startAssessment = () => {
+                if (collectionAvailable && analyticsConsent) {
+                    collectionStarted.current = window.WellnessTelemetryReady.then(t=>t.beginAssessment({analyticsConsent:true,allowStorage:answerConsent})).catch(e=>{setSaveStatus('開始紀錄未成功，仍可完成本機檢測。');return null;});
+                }
+                setStep('assessment');
+            };
+            const saveResultFeedback = async () => {
+                setFeedbackSaving(true);setFeedbackStatus('');
+                try {
+                    const result=await collectionCompleted.current;
+                    if(!result?.saved) throw Error('作答未保存');
+                    const t=await window.WellnessTelemetryReady;
+                    const saved=await t.saveFeedback({question:RESULT_FEEDBACK,values:feedbackAnswers});
+                    setFeedbackStatus(saved.saved?'回饋已儲存。':'未儲存回饋。');
+                } catch(e){setFeedbackStatus('回饋未儲存，請稍後再試。');}
+                finally{setFeedbackSaving(false);}
+            };
             const [copyStatusLink, setCopyStatusLink] = useState('複製邀請連結');
 
             const [fbDb, setFbDb] = useState(null);
@@ -1106,6 +1139,12 @@
                 const myData = { scores, total: finalTotal, lifeStage: selectedLifeStage, infographic: infoData };
                 setLifeStage(selectedLifeStage);
                 setResults(myData);
+                if(collectionStarted.current){
+                    collectionCompleted.current=collectionStarted.current.then(id=>{
+                        if(!id) return {saved:false};
+                        return window.WellnessTelemetryReady.then(t=>t.finishAssessment({questions:QUESTIONS,answers,scores,total:finalTotal,lifeStage:selectedLifeStage,version:'chatgpt-sites-2026-12-16'}));
+                    }).then(r=>{setSaveStatus(r.saved?'檢測資料已儲存。':r.completed?'檢測已完成，僅記錄統計。':'本機檢測已完成，未儲存作答。');return r;}).catch(e=>{setSaveStatus('檢測已完成，但資料未成功儲存。');return {saved:false};});
+                }
 
                 setLoadingMsg('正在為您繪製家庭財務健康圖譜...');
                 setStep('loading');
@@ -1208,7 +1247,15 @@
                             從日常生活、未來準備、投資、家庭溝通與金融安全等面向，畫出你的「家庭財務健康圖譜」。
                         </p>
                         
-                        <button onClick={() => setStep('assessment')} className="w-full md:w-auto px-12 py-4 bg-gradient-to-r from-[#D96B70] to-[#E28565] text-white rounded-full font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center gap-3 mx-auto">
+                        {testMode && <div className="max-w-lg mx-auto mb-4 p-3 bg-[#FFF5F3] border border-[#D96B70] rounded-xl text-sm text-[#514343] text-left">測試模式：僅限使用虛構測試資料，請勿輸入真實個人或家庭財務資訊。</div>}
+                        {collectionAvailable && <div className="max-w-lg mx-auto mb-6 p-4 rounded-xl border border-[#EBE3E0] bg-white text-left text-sm text-[#514343] space-y-3">
+                            <p className="font-bold">資料使用選擇</p>
+                            <p>本網站可記錄瀏覽、開始及完成檢測事件，用於網站成效統計。另經您同意，可保存逐題答案、基本資料、人生階段、財務健康分數及結果回饋，供專案管理者查詢及分析，並存放於 Firebase。不同意仍可完成檢測。</p>
+                            <label className="flex gap-2 items-start"><input className="mt-1 accent-[#D96B70]" type="checkbox" checked={analyticsConsent} onChange={e=>{setAnalyticsConsent(e.target.checked);if(!e.target.checked)setAnswerConsent(false);}}/><span>同意記錄網站瀏覽及檢測統計</span></label>
+                            <label className="flex gap-2 items-start"><input className="mt-1 accent-[#D96B70]" type="checkbox" disabled={!analyticsConsent} checked={answerConsent} onChange={e=>setAnswerConsent(e.target.checked)}/><span>另同意保存檢測作答與結果回饋</span></label>
+                            <p className="text-xs text-[#938581]">此為資料串接驗收用告知草案；正式使用前須確認資料管理者、保存期限與權利行使方式。原有伴侶配對功能另使用既有服務。</p>
+                        </div>}
+                        <button onClick={startAssessment} className="w-full md:w-auto px-12 py-4 bg-gradient-to-r from-[#D96B70] to-[#E28565] text-white rounded-full font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center gap-3 mx-auto">
                             開始檢測 <i className="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
@@ -1544,6 +1591,8 @@
                                         </label>
                                     ))}
                                 </div>
+                                {collectionAvailable && answerConsent && <div className="mt-4 flex flex-wrap items-center gap-3"><button disabled={feedbackSaving} onClick={saveResultFeedback} className="bg-[#D96B70] text-white rounded-full px-5 py-2 text-sm font-bold disabled:opacity-50">{feedbackSaving?'儲存中…':'儲存回饋'}</button><span className="text-sm text-[#938581]" role="status">{feedbackStatus}</span></div>}
+                                {saveStatus && <p className="mt-3 text-xs text-[#938581]" role="status">{saveStatus}</p>}
                             </fieldset>
 
                             {/* 重新設計的底部：配對區與諮詢區 */}
