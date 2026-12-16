@@ -1,0 +1,37 @@
+# 家庭財務健康檢測｜管理後台
+
+本目錄獨立部署，不修改既有檢測畫面；尚未連線正式資料庫。不要將實際填答紀錄、管理員密碼或服務帳戶金鑰上傳 GitHub。
+
+## 上線步驟
+
+1. 建立專用 Firebase 專案（與現有伴侶配對資料庫隔離）。啟用 Firestore（正式模式）與 Authentication：Anonymous 及 Email/Password。設定 GitHub Pages、正式前台的 authorized domains（依實際部署）。
+2. 在 Firestore 發布本目錄 firestore.rules。此為獨立專案規則，切勿直接覆蓋原配對專案規則。使用 emulator 測試非管理者不可讀、未同意不可寫、管理者可讀、管理者文件不可由客戶端修改。正式上線前建議啟用 App Check、限流、預算告警與完整伺服器端答案驗證；現有規則可限制欄位，但無法保證客戶端提供的分數或答案未被偽造。
+3. 在 Authentication 建立管理者帳號（請用安全管道設定密碼），取得 UID；在 Firestore 由專案管理者建立 wellness_admins/{UID}，欄位 active=true（布林值）。不在網站公開帳密。
+4. 建立 Web App 並將 Firebase 公開用戶端設定填入 firebase-config.json 的 firebase 欄位。完成安全規則與存取驗證後才把 enabled 改成 true。此設定不是私密管理金鑰。
+5. 在原始檢測網站加入 telemetry.js，僅加資料收集鉤子，不改原本題庫、計分或樣式。須先確認正式網站原始碼；不得用較舊 GitHub 版本取代正式站。
+6. 按照下述接入範例整合開始、完成、重測。先明確告知收集目的、資料欄位、管理單位、使用期間、保存與刪除方式、權利行使及是否自願；由銀行／研究團隊審核，依同意狀態決定是否保存答案。瀏覽與開始統計亦需依適用的隱私告知及同意機制啟用。
+7. 測試用戶可在拒絕儲存時取得本地結果；選擇同意時，每次完成只產生一筆紀錄，確認複選標籤完整、統計時間為 Asia/Taipei；管理者登入可看明細，未授權者即使知道網址也不能讀取。測試 PDF 繁體中文字、單筆及篩選匯出。PDF 以瀏覽器列印對話框的「儲存為 PDF」完成，檔案不會傳至第三方。
+8. 保留紀錄須遵守核准的保存期限與刪除程序（由有權限的 Firebase 管理員處理），正式環境設定監控、備份及權限稽核。
+
+## 接入前台示意（不是已修改的正式網站）
+
+```html
+<script type="module">
+import * as telemetry from 'https://star750716-cyber.github.io/love/admin/telemetry.js';
+// 使用者已閱讀且符合核准的瀏覽統計告知／同意時才呼叫：
+// await telemetry.recordView();
+</script>
+```
+
+- 按下開始檢測：在原本 setStep('assessment') 前後呼叫 window.WellnessTelemetry?.beginAssessment({allowStorage: 已取得明確保存作答同意的布林值})。開始統計也須符合核准告知。
+- 完成檢測（原 submitAndCalculate 中得出 scores、finalTotal、selectedLifeStage 時）：呼叫 await window.WellnessTelemetry?.finishAssessment({questions: QUESTIONS, answers, scores, total: finalTotal, lifeStage: selectedLifeStage, version: '正式核定題庫版本編號'})。應處理錯誤、提示未成功儲存但不影響本地結果。
+- 重新檢測：window.WellnessTelemetry?.resetAssessment()。
+- 題庫需為 {id, dim, text, options:[{val,label}]}，answers 為 id 對應值或複選陣列；保留施測時題目原文及選項文字，避免題庫改版使歷史資料失真。
+
+## 指標定義
+- 瀏覽次數：已成功寫入的 page view 事件，不是獨立訪客。
+- 開始檢測：開始事件的不同 assessmentId 數。
+- 完成份數：成功保存的已同意紀錄，不等於所有人次或不重複自然人。未同意的檢測不保留逐題資料。若要完整的匿名完成數，需另外設計不帶答案的完成事件與適當告知。
+- 完成率：日期區間內開始的檢測，其對應已保存完成紀錄數／開始紀錄數。日期範圍依臺灣時區。
+- 歷史瀏覽與未曾儲存的逐題答案不能回溯補登。
+- PDF：單筆及篩選結果列印，於系統列印對話框選擇儲存 PDF。CSV 供後續問卷統計。
