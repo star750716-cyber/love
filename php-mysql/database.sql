@@ -1,0 +1,63 @@
+-- MySQL 5.7+ / MariaDB compatible; use a currently supported server release.
+SET NAMES utf8mb4;
+CREATE TABLE IF NOT EXISTS visits (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ visited_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ source VARCHAR(64) NOT NULL DEFAULT 'direct',
+ INDEX idx_visit_time(visited_at), INDEX idx_visit_source(source)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS assessments (
+ id CHAR(32) CHARACTER SET ascii PRIMARY KEY,
+ owner_hash CHAR(64) CHARACTER SET ascii NOT NULL,
+ source VARCHAR(64) NOT NULL DEFAULT 'direct',
+ version VARCHAR(80) NOT NULL,
+ started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ completed_at DATETIME NULL,
+ consent TINYINT(1) NOT NULL DEFAULT 0,
+ consent_version VARCHAR(80) NULL,
+ life_stage VARCHAR(80) NULL,
+ total SMALLINT UNSIGNED NULL,
+ scores_json TEXT NULL,
+ INDEX idx_started(started_at), INDEX idx_completed(completed_at), INDEX idx_source(source)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS answers (
+ assessment_id CHAR(32) CHARACTER SET ascii NOT NULL,
+ question_id VARCHAR(32) NOT NULL,
+ position SMALLINT UNSIGNED NOT NULL,
+ dimension VARCHAR(100) NOT NULL,
+ question_text TEXT NOT NULL,
+ selected_json TEXT NOT NULL,
+ PRIMARY KEY(assessment_id,question_id),
+ FOREIGN KEY(assessment_id) REFERENCES assessments(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS pairings (
+ code CHAR(8) CHARACTER SET ascii PRIMARY KEY,
+ creator_id CHAR(32) CHARACTER SET ascii NOT NULL,
+ joiner_id CHAR(32) CHARACTER SET ascii NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ expires_at DATETIME NOT NULL,
+ UNIQUE KEY one_creator(creator_id),
+ FOREIGN KEY(creator_id) REFERENCES assessments(id) ON DELETE CASCADE,
+ FOREIGN KEY(joiner_id) REFERENCES assessments(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS admins (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS audit_logs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ admin_id INT UNSIGNED NOT NULL,
+ action VARCHAR(40) NOT NULL,
+ target VARCHAR(255) NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_audit_time(created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS rate_limits (
+ bucket CHAR(64) CHARACTER SET ascii PRIMARY KEY,
+ hits INT UNSIGNED NOT NULL,
+ expires_at DATETIME NOT NULL,
+ INDEX idx_expiry(expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
