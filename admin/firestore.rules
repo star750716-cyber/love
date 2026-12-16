@@ -8,13 +8,17 @@ service cloud.firestore {
   }
   function anonymous() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
   function testFlag() { return request.resource.data.get('test',false) is bool; }
+  function collectionAllowed() {
+   return request.resource.data.get('test',false) == true ||
+    (exists(/databases/$(database)/documents/wellness_settings/collection) && get(/databases/$(database)/documents/wellness_settings/collection).data.productionApproved == true);
+  }
   match /wellness_admins/{uid} {
    allow get: if signedIn() && request.auth.uid == uid;
    allow list, create, update, delete: if false;
   }
   match /wellness_events/{id} {
    allow read: if isAdmin();
-   allow create: if anonymous() && testFlag()
+   allow create: if anonymous() && testFlag() && collectionAllowed()
     && request.resource.data.keys().hasOnly(['uid','kind','assessmentId','createdAt','test'])
     && request.resource.data.keys().hasAll(['uid','kind','assessmentId','createdAt'])
     && request.resource.data.uid == request.auth.uid
@@ -26,7 +30,7 @@ service cloud.firestore {
   }
   match /wellness_responses/{id} {
    allow read: if isAdmin();
-   allow create: if anonymous() && testFlag() && id.size() == 36
+   allow create: if anonymous() && testFlag() && collectionAllowed() && id.size() == 36
     && request.resource.data.keys().hasOnly(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers','test'])
     && request.resource.data.keys().hasAll(['uid','consent','consentVersion','version','startedAt','completedAt','lifeStage','scores','total','answers'])
     && request.resource.data.uid == request.auth.uid && request.resource.data.consent == true
