@@ -1,22 +1,39 @@
-// Import from the survey page after deploying Firestore rules and obtaining approved notice/consent.
-// This module is deliberately disabled until firebase-config.json is explicitly enabled.
+// Isolated Firebase project for the management dashboard. Original pairing project is untouched.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-import { getAuth,signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore,doc,setDoc,serverTimestamp,Timestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-let ready=null,visitRecorded=false,assessment=null,consent=false,analyticsAllowed=false;const uuid=()=>crypto.randomUUID();
-async function init(){if(!ready)ready=(async()=>{const r=await fetch(new URL('./firebase-config.json',import.meta.url),{cache:'no-store'});if(!r.ok)throw Error('統計設定未完成');const c=await r.json();if(!c.enabled||!c.firebase?.projectId||!c.firebase?.apiKey)throw Error('統計功能尚未啟用');const app=initializeApp(c.firebase,'wellness-telemetry');const auth=getAuth(app);const u=await signInAnonymously(auth);return {db:getFirestore(app),uid:u.user.uid};})();try{return await ready}catch(e){ready=null;throw e}}
-async function event(kind,id){const {db,uid}=await init();const key=kind==='view'?uuid():id+'-'+kind;await setDoc(doc(db,'wellness_events',key),{uid,kind,assessmentId:id||'',createdAt:serverTimestamp()})}
-export async function recordView({analyticsConsent=false}={}){if(analyticsConsent!==true)return {saved:false,reason:'未同意統計'};if(visitRecorded)return;visitRecorded=true;try{await event('view','')}catch(e){visitRecorded=false;console.warn('瀏覽統計未儲存',e.message)}}
-export async function beginAssessment({allowStorage=false,analyticsConsent=false}={}){if(analyticsConsent!==true)return null;analyticsAllowed=true;if(assessment)return assessment.id;consent=allowStorage===true;assessment={id:uuid(),startedAt:Date.now()};try{await event('start',assessment.id)}catch(e){console.warn('開始紀錄未儲存',e.message)}return assessment.id}
-export function resetAssessment(){assessment=null;consent=false;analyticsAllowed=false}
-export async function finishAssessment({questions,answers,scores,total,lifeStage,version}){
- if(!analyticsAllowed||!assessment)return {saved:false,reason:'未同意統計或未開始檢測'};
- try{await event('complete',assessment.id)}catch(e){console.warn('完成統計未儲存',e.message)}
- if(!consent)return {saved:false,reason:'未同意保存'};if(!version||!Array.isArray(questions)||!answers)throw Error('缺少題庫版本或答案');
- const entries=questions.flatMap(q=>{if(!Object.prototype.hasOwnProperty.call(answers,q.id))return [];const vals=Array.isArray(answers[q.id])?answers[q.id]:[answers[q.id]];const selected=vals.map(v=>q.options.find(o=>o.val===v)?.label).filter(x=>typeof x==='string');if(selected.length!==vals.length)throw Error('答案與題庫不符：'+q.id);return [{id:String(q.id),dimension:String(q.dim||''),question:String(q.text),selected}]});
- if(!entries.length||entries.length>80)throw Error('填答筆數不符');
- const {db,uid}=await init();const startedAt=Timestamp.fromMillis(assessment.startedAt);
- await setDoc(doc(db,'wellness_responses',assessment.id),{uid,consent:true,consentVersion:'wellness-notice-v1',version:String(version),startedAt,completedAt:serverTimestamp(),lifeStage:String(lifeStage||''),scores:Object.fromEntries(Object.entries(scores||{}).filter(([,v])=>Number.isFinite(v))),total:Number.isFinite(total)?total:0,answers:entries});
- return {saved:true,id:assessment.id};
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import { getFirestore,doc,setDoc,updateDoc,serverTimestamp,Timestamp,writeBatch } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+let ready,settings,viewPromise,assessment,completionPromise,stored=false;
+const isTest=new URLSearchParams(location.search).get('test')==='1';
+const uid=()=>crypto.randomUUID();
+export async function availability(){
+ if(!settings)settings=fetch(new URL('./firebase-config.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('無法讀取設定');return r.json()}).catch(e=>{settings=null;throw e});
+ const c=await settings;return {available:!!c.enabled&&(isTest||c.productionApproved===true),test:isTest};
 }
-window.WellnessTelemetry={recordView,beginAssessment,finishAssessment,resetAssessment};
+async function init(){if(!ready)ready=(async()=>{if(!(await availability()).available)throw Error('資料收集尚未核准');const c=await settings;const app=initializeApp(c.firebase,'wellness-telemetry');const a=getAuth(app);const u=await signInAnonymously(a);return {db:getFirestore(app),uid:u.user.uid};})();try{return await ready}catch(e){ready=null;throw e}}
+const eventData=(uid,kind,id)=>({uid,kind,assessmentId:id||'',createdAt:serverTimestamp(),test:isTest});
+export function recordView({analyticsConsent=false}={}){if(!analyticsConsent)return Promise.resolve({saved:false});if(!viewPromise)viewPromise=(async()=>{const c=await init();await setDoc(doc(c.db,'wellness_events',uid()),eventData(c.uid,'view',''));return {saved:true}})().catch(e=>{viewPromise=null;throw e});return viewPromise}
+export async function beginAssessment({analyticsConsent=false,allowStorage=false}={}){if(!analyticsConsent)return null;if(!assessment)assessment={id:uid(),startedAt:Date.now(),consent:allowStorage===true,start:null};const a=assessment;if(!a.start)a.start=(async()=>{const c=await init();await setDoc(doc(c.db,'wellness_events',a.id+'-start'),eventData(c.uid,'start',a.id));return a.id})().catch(e=>{a.start=null;throw e});return a.start}
+export function resetAssessment(){assessment=null;completionPromise=null;stored=false}
+export function finishAssessment({questions,answers,scores,total,lifeStage,version}){
+ if(!assessment)return Promise.resolve({saved:false,reason:'未同意統計'});
+ if(completionPromise)return completionPromise;
+ const a=assessment;
+ completionPromise=(async()=>{
+  await beginAssessment({analyticsConsent:true,allowStorage:a.consent});
+  const c=await init(),batch=writeBatch(c.db);batch.set(doc(c.db,'wellness_events',a.id+'-complete'),eventData(c.uid,'complete',a.id));
+  if(a.consent){
+   if(!version||!Array.isArray(questions)||!answers)throw Error('缺少問卷資料');
+   const entries=questions.map(q=>{if(!Object.prototype.hasOwnProperty.call(answers,q.id))throw Error('未填答：'+q.id);const vals=Array.isArray(answers[q.id])?answers[q.id]:[answers[q.id]];const selected=vals.map(v=>q.options.find(o=>o.val===v)?.label);if(!selected.length||selected.some(v=>typeof v!=='string'))throw Error('答案與題庫不符：'+q.id);return {id:String(q.id),dimension:String(q.dim||''),question:String(q.text),selected}});
+   if(!entries.length||entries.length>80)throw Error('題數不符');
+   batch.set(doc(c.db,'wellness_responses',a.id),{uid:c.uid,consent:true,consentVersion:'wellness-notice-v1',version:String(version),startedAt:Timestamp.fromMillis(a.startedAt),completedAt:serverTimestamp(),lifeStage:String(lifeStage||''),scores,total,answers:entries,test:isTest});
+  }
+  await batch.commit();stored=a.consent;return {saved:stored,id:a.id,completed:true};
+ })().catch(e=>{completionPromise=null;throw e});return completionPromise;
+}
+export async function saveFeedback({question,values}){
+ if(!assessment||!assessment.consent||!completionPromise)return {saved:false};
+ await completionPromise;if(!stored)return {saved:false};
+ const selected=question.options.filter(o=>values.includes(o.val)).map(o=>o.label);
+ const c=await init();await updateDoc(doc(c.db,'wellness_responses',assessment.id),{feedback:{id:'result_feedback',dimension:'結果回饋',question:question.text,selected},feedbackAt:serverTimestamp()});return {saved:true};
+}
+window.WellnessTelemetry={availability,recordView,beginAssessment,finishAssessment,saveFeedback,resetAssessment};
