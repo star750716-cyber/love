@@ -36,6 +36,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
 @keyframes unfold{from{clip-path:inset(0 50% 0 50%);opacity:0;transform:translateY(10px)}to{clip-path:inset(0);opacity:1;transform:translateY(0)}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media(max-width:767px){.jz-hero{min-height:100svh;padding:20px 16px 99px}.jz-hero-top{top:5%;padding:0 12px}.jz-hero-title{font-size:clamp(27px,7.5vw,43px);letter-spacing:.015em}.jz-hero-top p{font-size:14px}.jz-hero-image{height:58%;top:20%;object-fit:contain;object-position:center;background:linear-gradient(135deg,#d29b70,#f0d0a6)}.jz-hero-shade{background:linear-gradient(0deg,#714329 0%,#b47648 20%,transparent 41%,transparent 77%,#ffe7c9 100%)}.jz-hero.has-image .jz-hero-top{background:none}.jz-hero-copy h2{font-size:27px}.jz-hero-copy p{font-size:14px}.jz-float{top:39%;left:3%;gap:8px}.jz-float.right{right:3%;top:46%}.jz-float span{font-size:11px;padding:5px 9px}.jz-hero.has-image .jz-float.left{left:2%}.jz-hero.has-image .jz-float.right{right:2%}.jz-scene{inset:24% 0 24%;width:100%;height:52%}.jz-section{padding:52px 0}.jz-head{margin-bottom:26px}.jz-lead{font-size:15px}.jz-intro-card{grid-template-columns:1fr;padding:24px 20px;text-align:center;gap:22px}.jz-intro-card .jz-button{width:100%}.jz-chapter{min-height:90px;font-size:11px}.jz-stages{grid-template-columns:1fr;gap:12px}.jz-stage{display:grid;grid-template-columns:112px 1fr;align-items:stretch}.jz-stage .jz-art{height:100%;min-height:170px;object-fit:cover}.jz-stage .jz-stage-body{padding:14px}.jz-stage h3{font-size:18px}.jz-stage p{font-size:13px}.jz-compare{padding:12px;grid-template-columns:1fr;gap:10px}.jz-compare article{padding:20px}.jz-flow-pair{gap:8px}.jz-flow-node{padding:13px}.jz-flow-node h3{font-size:16px}.jz-flow-node p{font-size:12px}.jz-flow-node .jz-art{height:80px}.jz-quest-scene{height:125px}.jz-nav-anchor{height:calc(68px + env(safe-area-inset-bottom))}.jz-cta{padding:42px 18px}.jz-quiz-host input{min-width:0}.jz-quiz-host .p-8{padding:20px}.jz-quiz-host .p-6{padding:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.jz-preview-label{display:inline-block;font-size:10px;letter-spacing:.1em;color:#7e583c;border:1px solid #aa7e5566;border-radius:20px;padding:4px 10px;margin-bottom:8px}.jz-hero.has-image .jz-float{display:none}.jz-hero.has-image .jz-hero-image{animation:heroDrift 8s ease-in-out infinite alternate}@keyframes heroDrift{from{transform:scale(1)}to{transform:scale(1.015)}}
 </style>
 </head>
 <body>
@@ -384,7 +385,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
             ['財務韌性','fa-shield-halved','韌性守護站'],['收支健康','fa-calculator','日常收支站'],['儲蓄與未來準備','fa-piggy-bank','未來補給站'],['投資風險韌性','fa-chart-line','投資探索站'],['財務合拍與家庭溝通','fa-people-roof','家庭默契站'],['財務安全與防詐力','fa-lock','安全防護站']
         ];
         const STAGES=[
-          ['01','立業｜夢想築基','財富管理信託','透過符合需求與風險屬性的基金定期定額、美股及小額債券等方式，規劃資產累積與管理。','growth','#c77456'],
+          ['01','立業｜夢想築基','財富管理信託','透過符合需求與風險屬性的 TISA 基金定期定額、美股及小額債券等方式，規劃資產累積與管理。','growth','#c77456'],
           ['02','成家｜共榮未來','婚姻信託','當婚姻關係改變，透過契約約定及專款專用安排贍養費或扶養費，讓對子女的支持有明確依據。','home','#c69250'],
           ['03','育兒｜子女成長','撫育信託','為子女規劃長期理財，預先儲備教育、創業或置產所需資金，依契約分階段給付。','child','#729b79'],
           ['04','相伴｜熟齡退休','安養信託 Plus⁺','透過失智條款，預先安排退休生活、醫療及安養照護費用，為身心照護與財產管理做好準備。','care','#7292aa'],
@@ -400,7 +401,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
             <img className="jz-hero-image" src="./assets/hero-scene.webp" alt="健康管理中心與彰化銀行一站雙健檢主視覺" onLoad={()=>setHasImage(true)} onError={e=>{e.currentTarget.style.display='none'}}/>
             <div className="jz-hero-shade"/>
             <svg className="jz-scene" viewBox="0 0 900 460" aria-hidden="true"><defs><linearGradient id="room" x2="0" y2="1"><stop stopColor="#fff4d8"/><stop offset="1" stopColor="#d7955b"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stopColor="#e0af7f"/><stop offset="1" stopColor="#8c5134"/></linearGradient></defs><rect x="6" y="16" width="888" height="420" rx="45" fill="url(#room)" stroke="#fff0ca" strokeWidth="5"/><path d="M10 323h880v110H10z" fill="url(#floor)"/><rect x="30" y="58" width="354" height="248" rx="20" fill="#87583d"/><rect x="515" y="58" width="354" height="248" rx="20" fill="#f9dec0"/><path d="M65 125h260M550 125h280" stroke="#fff0d5" strokeWidth="3"/><text x="207" y="108" textAnchor="middle" fill="#fff1d6" fontSize="27" fontWeight="bold">健康管理中心</text><text x="691" y="108" textAnchor="middle" fill="#7c482e" fontSize="27" fontWeight="bold">CHB 彰化銀行</text><rect x="67" y="196" width="260" height="99" rx="14" fill="#f6c997"/><rect x="572" y="196" width="260" height="99" rx="14" fill="#be8251"/><rect x="113" y="170" width="60" height="35" rx="6" fill="#583d32"/><rect x="681" y="170" width="60" height="35" rx="6" fill="#583d32"/><rect x="392" y="30" width="116" height="360" rx="48" fill="#ffe5af" stroke="#fff8e5" strokeWidth="10"/><ellipse cx="450" cy="376" rx="58" ry="15" fill="#6e412c55"/><circle cx="450" cy="135" r="44" fill="#81503b"/><ellipse cx="459" cy="147" rx="29" ry="34" fill="#ffd3aa"/><path d="M420 186q32-21 61 1l22 96-94 2z" fill="#f3ab75"/><path d="M431 278l-18 76m58-76 26 76" stroke="#9d6847" strokeWidth="25" strokeLinecap="round"/><path d="M410 355h-20m106 0h23" stroke="#fff6dd" strokeWidth="14" strokeLinecap="round"/><path d="M421 197l-33 65m88-61 36 53" stroke="#ffd0a0" strokeWidth="15" strokeLinecap="round"/></svg>
-            <div className="jz-hero-top"><p>— 家築信託計劃 —</p><h1 className="jz-hero-title">一站雙健檢<br className="md:hidden"/> 智理未來</h1></div>
+            <div className="jz-hero-top"><span className="jz-preview-label">設計預覽版</span><p>— 家築信託計劃 —</p><h1 className="jz-hero-title">一站雙健檢<br className="md:hidden"/> 智理未來</h1></div>
             <div className="jz-float left">{['心電圖','超音波','電腦斷層','X 光攝影'].map((x,i)=><span key={x}><i className={'fa-solid '+['fa-heart-pulse','fa-wave-square','fa-hospital','fa-x-ray'][i]}/>　{x}</span>)}</div>
             <div className="jz-float right">{['財務韌性','收支健康','退休準備','資產配置'].map((x,i)=><span key={x}><i className={'fa-solid '+['fa-shield-halved','fa-calculator','fa-chair','fa-chart-pie'][i]}/>　{x}</span>)}</div>
             <div className="jz-hero-copy"><span className="jz-kicker">FAMILY FINANCIAL WELLNESS</span><h2>家庭財務健康檢測</h2><p>身體需要定期健檢，家庭財務也一樣。<br/>探索六大健康構面，找到適合你的人生下一步。</p><button className="jz-button" onClick={onStart}>開啟我的財務探索 <i className="fa-solid fa-arrow-down"/></button></div>
@@ -414,7 +415,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
             <div className="jz-head" style={{marginTop:80,marginBottom:25}}><div className="jz-kicker">02 — INTEGRATED SOLUTIONS</div><h2 className="jz-title">從單一管理，走向整合式規劃</h2><p className="jz-lead">依照人生階段與資產用途，兼顧生活照護、資產運用與傳承需求。</p></div>
             <div className="jz-compare"><article><SceneArt kind="budget" color="#ae8b66" label="單一信託" /><h3>傳統單一信託</h3><p><strong>服務範疇</strong>聚焦特定信託目的；其他需求可能需另行洽詢。</p><p><strong>彈性程度</strong>依個別契約內容約定及調整。</p><p><strong>核心價值</strong>以特定資產管理或保護目的為主。</p></article><article><SceneArt kind="shield" color="#b88847" label="安養傳富信託"/><h3>安養傳富信託</h3><p><strong>服務範疇</strong>整合資產保管、投資管理與稅務規劃等議題。</p><p><strong>彈性程度</strong>依客戶需求及契約約定，規劃不同人生階段。</p><p><strong>核心價值</strong>兼顧資產運用、安全及家族傳承。</p></article></div>
             <div className="jz-head" style={{marginTop:80,marginBottom:25}}><div className="jz-kicker">03 — WEALTH TRANSFER</div><h2 className="jz-title">財富移轉信託帳戶方案</h2><p className="jz-lead">將自己的安養保障與子女未來所需分開安排，讓每一筆資產都有明確用途。</p></div>
-            <div className="jz-flow"><div className="jz-flow-node"><h3>委託人與客戶資產</h3><p>不動產　／　金錢　／　基金投資</p></div><i className="fa-solid fa-arrow-down jz-flow-arrow"/><div className="jz-flow-pair"><div className="jz-flow-node brown"><SceneArt kind="shield" label="安養信託帳戶"/><h3>安養信託帳戶</h3><p>不動產、金錢及信託基金<br/>依契約約定運用及支付。</p></div><div className="jz-flow-node gold"><SceneArt kind="growth" color="#a67a3f" label="財富移轉方案"/><h3>財富移轉信託帳戶</h3><p>符合條件時可免贖回直接移轉、延續基金投資，相關費用優惠及適用條件依銀行公告與契約為準。</p></div></div><div className="jz-flow-pair"><i className="fa-solid fa-arrow-down jz-flow-arrow"/><i className="fa-solid fa-arrow-down jz-flow-arrow"/></div><div className="jz-flow-pair"><div className="jz-flow-node"><h3>受益人｜自己</h3><p>安養保障：依約支付生活費、安養機構及醫療費用。</p></div><div className="jz-flow-node"><h3>受益人｜子女</h3><p>財富傳承：子女保障信託帳戶依約支付生活費及教育費等。</p></div></div><p style={{fontSize:12,color:'#775e50',lineHeight:1.8}}>依信託契約約定，信託基金配息得安排至子女保障信託帳戶；實際資產移轉、配息或贖回方式與費用，須依銀行審核及契約內容辦理。</p></div>
+            <div className="jz-flow"><div className="jz-flow-node"><h3>委託人與客戶資產</h3><p>不動產　／　金錢　／　基金投資</p></div><i className="fa-solid fa-arrow-down jz-flow-arrow"/><div className="jz-flow-pair"><div className="jz-flow-node brown"><SceneArt kind="shield" label="安養信託帳戶"/><h3>安養信託帳戶</h3><p>不動產、金錢及信託基金<br/>依契約約定運用及支付。</p></div><div className="jz-flow-node gold"><SceneArt kind="growth" color="#a67a3f" label="財富移轉方案"/><h3>財富移轉信託帳戶</h3><p>符合條件時可免贖回直接移轉、延續基金投資，方案所列免手續費、免簽約金、低保管費等優惠，須依實際適用條件、銀行公告及契約確認。</p></div></div><div className="jz-flow-pair"><i className="fa-solid fa-arrow-down jz-flow-arrow"/><i className="fa-solid fa-arrow-down jz-flow-arrow"/></div><div className="jz-flow-pair"><div className="jz-flow-node"><h3>受益人｜自己</h3><p>安養保障：依約支付生活費、安養機構及醫療費用。</p></div><div className="jz-flow-node"><h3>受益人｜子女</h3><p>財富傳承：子女保障信託帳戶依約支付生活費及教育費等。</p></div></div><p style={{fontSize:12,color:'#775e50',lineHeight:1.8}}>依信託契約約定，信託基金配息得安排至子女保障信託帳戶；實際資產移轉、配息或贖回方式與費用，須依銀行審核及契約內容辦理。</p></div>
             <div style={{textAlign:'center',marginTop:30}}><a className="jz-button" href={CONSULT} target="_blank" rel="noopener noreferrer">了解適合我的信託安排 <i className="fa-solid fa-arrow-up-right-from-square"/></a></div>
           </div></section>
         }
@@ -426,6 +427,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
 
         const App = () => {
             const [step, setStep] = useState('landing');
+            const [enablePairing,setEnablePairing] = useState(false);
             const [answers, setAnswers] = useState({});
             const [currentQIndex, setCurrentQIndex] = useState(0);
             const [lifeStage, setLifeStage] = useState('');
@@ -477,6 +479,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                 }
             }, []);
 
+            useEffect(()=>{if(step==='assessment'||step==='lifestage'||step==='result')document.getElementById('quiz')?.scrollIntoView({behavior:'smooth',block:'start'});},[step,currentQIndex,showTransitionScreen]);
             const handleAnswer = (val) => {
                 if (isTransitioning) return; 
                 if (currentQIndex >= QUESTIONS.length) return;
@@ -543,11 +546,11 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
 
                 // 根據新定義的 LifeStage 推薦信託方案
                 if (stage === 'foundation') proposals.push('財富管理信託');
-                else if (stage === 'family') proposals.push('守諾信託');
+                else if (stage === 'family') proposals.push('婚姻信託');
                 else if (stage === 'children') proposals.push('撫育信託');
                 else if (stage === 'retirement') {
-                    proposals.push('樂齡安養信託');
-                    if (ans['q27'] === 'B' || ans['q24'] >= 2) proposals.push('失智守護信託');
+                    proposals.push('安養信託 Plus⁺');
+                    if (ans['q27'] === 'B' || ans['q24'] >= 2) proposals.push('安養信託 Plus⁺（失智條款）');
                 }
                 else if (stage === 'legacy') proposals.push('傳富信託');
 
@@ -581,7 +584,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                 setLoadingMsg('正在為您繪製家庭財務健康圖譜...');
                 setStep('loading');
 
-                if (fbDb && fbModules) {
+                if (enablePairing && fbDb && fbModules) {
                     if (inviteCodeFromUrl) {
                         try {
                             const docRef = fbModules.doc(fbDb, 'assessments', inviteCodeFromUrl);
@@ -631,7 +634,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                 if (code.length !== 8) return;
                 setIsCheckingPartner(true);
                 
-                if (fbDb && fbModules && results) {
+                if (enablePairing && fbDb && fbModules && results) {
                     try {
                         const docRef = fbModules.doc(fbDb, 'assessments', code);
                         const snap = await fbModules.getDoc(docRef);
@@ -667,7 +670,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
             const beginQuest=()=>{setStep('assessment');setTimeout(scrollQuiz,30)};
             const renderLanding = () => (
               <div className="jz-intro-card">
-                <div><div className="jz-kicker">YOUR FINANCIAL QUEST</div><h2 className="jz-title">六大關卡，探索你的財務健康</h2><p>把日常生活化為一場探索旅程，依照自己的真實狀況作答，沒有標準答案。完成後即可取得家庭財務健康圖譜及行動建議，並可邀請伴侶進行合拍度比對。</p><button onClick={beginQuest} className="jz-button">開始檢測 <i className="fa-solid fa-arrow-right"/></button><p style={{fontSize:12,marginBottom:0}}>本檢測僅供自我評估參考；配對功能需連線處理檢測結果。</p></div>
+                <div><div className="jz-kicker">YOUR FINANCIAL QUEST</div><h2 className="jz-title">六大關卡，探索你的財務健康</h2><p>把日常生活化為一場探索旅程，依照自己的真實狀況作答，沒有標準答案。完成後即可取得家庭財務健康圖譜及行動建議，並可邀請伴侶進行合拍度比對。</p><button onClick={beginQuest} className="jz-button">開始檢測 <i className="fa-solid fa-arrow-right"/></button><label style={{display:'flex',alignItems:'flex-start',gap:8,marginTop:17,fontSize:12,color:'#775e50',textAlign:'left',lineHeight:1.7}}><input style={{marginTop:4}} type="checkbox" checked={enablePairing} onChange={e=>setEnablePairing(e.target.checked)}/><span>選擇啟用伴侶配對（將檢測分數及人生階段等結果儲存至既有配對服務，以利合拍度比對）。未勾選仍可完成個人檢測。</span></label><p style={{fontSize:12,marginBottom:0}}>本檢測僅供自我評估參考。設計預覽版，請勿填入可識別個人的資訊。</p></div>
                 <div className="jz-chapters">{CHAPTERS.map(([name,icon,chapter])=><div className="jz-chapter" key={name}><i className={'fa-solid '+icon}/><span>{name}</span></div>)}</div>
               </div>
             );
@@ -698,7 +701,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                 if (!question) return null;
                 const progressPercent = Math.round(((currentQIndex) / QUESTIONS.length) * 100);
                 const chapterIndex = DIMENSIONS.indexOf(question.dim);
-                const sceneKind = ["shield","budget","save","growth","family","lock"][chapterIndex] || "future";
+                const sceneKind = ["shield","care","save","care","budget","home","family","future","save","future","care","shield","growth","growth","budget","shield","family","home","care","legacy","lock","growth","shield","lock","future","care","shield","budget","family"][currentQIndex] || "future";
 
                 return (
                     <div className="flex flex-col items-center min-h-screen p-4 md:p-6 fade-in py-10 md:py-20 relative">
@@ -725,7 +728,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                                     </span>
                                 </div>
 
-                                <div className="jz-mission" aria-label="六大關卡進度">{CHAPTERS.map((c,i)=><span key={i} className={chapterIndex<0||i<chapterIndex?"done":i===chapterIndex?"active":""}>{chapterIndex<0||i<chapterIndex?<i className="fa-solid fa-check"/>:i+1}</span>)}</div><div className="jz-quest-scene"><SceneArt kind={sceneKind} label={question.dim}/><span className="scene-label">{CHAPTERS[chapterIndex]?.[2]||"下一站・未來規劃"}</span></div><h2 className="text-xl md:text-2xl font-bold text-[#514343] leading-relaxed mb-8 text-center px-2">
+                                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}><button className="text-sm text-[#a45f37] font-bold" disabled={currentQIndex===0||isTransitioning} onClick={()=>setCurrentQIndex(i=>Math.max(0,i-1))}><i className="fa-solid fa-chevron-left"/> 上一題</button><span className="jz-kicker">{chapterIndex>=0?"QUEST "+String(chapterIndex+1).padStart(2,"0"):"NEXT STAGE"}</span></div><div className="jz-mission" aria-label="六大關卡進度">{CHAPTERS.map((c,i)=><span key={i} className={chapterIndex<0||i<chapterIndex?"done":i===chapterIndex?"active":""}>{chapterIndex<0||i<chapterIndex?<i className="fa-solid fa-check"/>:i+1}</span>)}</div><div className="jz-quest-scene"><SceneArt kind={sceneKind} label={question.dim}/><span className="scene-label">{CHAPTERS[chapterIndex]?.[2]||"下一站・未來規劃"}</span></div><h2 className="text-xl md:text-2xl font-bold text-[#514343] leading-relaxed mb-8 text-center px-2">
                                     {question.text}
                                 </h2>
 
@@ -986,7 +989,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:#ff
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
-                                {!partnerResults ? (
+                                {!enablePairing ? (<div className="bg-white rounded-[2rem] shadow-sm border border-[#EBE3E0] p-8 text-center"><h2 className="text-xl font-bold mb-3">個人探索完成</h2><p className="text-[#938581] text-sm leading-relaxed">本次未啟用配對，個人圖譜可直接查看。</p><button className="jz-button mt-5" onClick={()=>{setAnswers({});setCurrentQIndex(0);setShowTransitionScreen(false);setStep('landing');setResults(null);setPartnerResults(null);setCompatibilityScore(null);setTimeout(scrollQuiz,30)}}>重新檢測</button></div>) : !partnerResults ? (
                                     <div className="bg-white rounded-[2rem] shadow-sm border border-[#EBE3E0] p-8 text-center">
                                         <h2 className="text-xl font-bold text-[#514343] mb-2">你的部分完成了</h2>
                                         <p className="text-[#938581] text-xs mb-6">把邀請連結傳給伴侶，對方完成後將直接合併結果。</p>
