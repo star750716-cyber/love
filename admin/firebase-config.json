@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "firebase": {
     "apiKey": "AIzaSyCARN3IPQavU3Zd-lK5ttaIRyY__sFvUXg",
     "authDomain": "financial-health-fbcef.firebaseapp.com",
