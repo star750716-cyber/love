@@ -7,7 +7,7 @@ try {
  if ((int)($_SERVER['CONTENT_LENGTH']??0)>100000) abort_request(413,'資料過大');
  $p=json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR);
  if(!is_array($p))abort_request(400,'格式錯誤');
- $act=(string)($p['action']??''); rate_limit('api-'.$act,60);
+ $act=(string)($p['action']??''); if(!in_array($act,['view','start','complete','pair-create','pair-join','pair-status'],true))abort_request(404,'功能不存在');rate_limit('api-'.$act,60);
  $source=in_array($p['source']??'', $c['sources'],true)?$p['source']:'direct';
  if($act==='view'){if(($p['analyticsConsent']??false)!==true)abort_request(403,'尚未同意統計');run('INSERT INTO visits(source) VALUES(?)',[$source]);reply(['ok'=>true]);}
  if($act==='start'){
@@ -17,9 +17,12 @@ try {
  }
  if($act==='complete'){
   $id=(string)($p['id']??'');$b=bank();$stage=$p['lifeStage']??'';
-  if(!is_string($stage)||!in_array($stage,$c['life_stages'],true)||!is_array($p['answers']??null))abort_request(422,'資料不符');
-  $d=compute($b,$p['answers']);db()->beginTransaction();$a=own_assessment($id,true);
+  db()->beginTransaction();$a=own_assessment($id,true);
   if($a['version']!==$b['version'])abort_request(409,'題庫已更新，請重新檢測');
+  if($a['completed_at']){db()->commit();reply(['ok'=>true,'saved'=>(bool)$a['consent'],'scores'=>$a['scores_json']?json_decode($a['scores_json'],true):null,'total'=>$a['total']===null?null:(int)$a['total']]);}
+  if(!$a['consent']){run('UPDATE assessments SET completed_at=UTC_TIMESTAMP() WHERE id=?',[$id]);db()->commit();reply(['ok'=>true,'saved'=>false]);}
+  if(!is_string($stage)||!in_array($stage,$c['life_stages'],true)||!is_array($p['answers']??null))abort_request(422,'資料不符');
+  $d=compute($b,$p['answers']);
   if(!$a['completed_at']){
    if($a['consent']){
     foreach($d['entries'] as $e)run('INSERT INTO answers(assessment_id,question_id,position,dimension,question_text,selected_json) VALUES(?,?,?,?,?,?)',[$id,$e['id'],$e['position'],$e['dim'],$e['text'],json_encode($e['selected'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
@@ -55,4 +58,4 @@ try {
   reply(['paired'=>true,'partnerScores'=>$partner,'compatibility'=>max(0,(int)round(100-$diff/count($mine)))]);
  }
  abort_request(404,'功能不存在');
-} catch(Throwable $e){if(isset($pdo)&&$pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('wellness API: '.get_class($e));abort_request(500,'暫時無法處理，請稍後重試');}
+} catch(Throwable $e){try{if(db()->inTransaction())db()->rollBack();}catch(Throwable $ignored){}error_log('wellness API: '.get_class($e));abort_request(500,'暫時無法處理，請稍後重試');}
