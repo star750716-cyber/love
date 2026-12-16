@@ -2,7 +2,7 @@
 
 > 2026-12-16 確認正式部署架構：智邦主機 + Firebase。PHP/MySQL 開發版暫停使用，保留作為備案。既有 Firebase 伴侶配對功能不變。
 
-本目錄獨立部署，不修改既有檢測畫面；尚未連線正式資料庫。不要將實際填答紀錄、管理員密碼或服務帳戶金鑰上傳 GitHub。
+本目錄獨立部署，不修改既有檢測畫面。已填入 financial-health-fbcef 設定並開啟程式設定開關；正式前台未接入，Firebase 實際安全規則及權限仍須驗證。不要將實際填答紀錄、管理員密碼或服務帳戶金鑰上傳 GitHub。
 
 ## 智邦正式主機部署
 
@@ -10,7 +10,7 @@
 - 既有 `family-financial-wellness` Firebase 專案維持伴侶配對；數據管理建議另設專案隔離權限。若使用同一專案，須先取得並審查既有 Firestore 規則，再合併新增集合規則，絕不可直接套用此目錄的完整規則而覆蓋配對權限。
 - 將核定版前台及 `admin/index.html`、`admin/telemetry.js`、`admin/firebase-config.json` 上傳到智邦同一正式網站；前台由 `./admin/telemetry.js` 匯入（依實際檔案目錄調整）。管理後台網址為正式網域加 `/admin/`。
 - Firebase Authentication 加入智邦正式網域及核准測試網域；設定 API key 網域限制與 App Check 時須核對原配對服務相容性。
-- 正式前須由銀行確認外部雲端資料存放區域、跨境傳輸、存取權限、保存期限及資安要求，並完成實際驗收。現有 Firebase 設定保持 disabled，直到規則及權限測試通過。
+- 正式前須由銀行確認外部雲端資料存放區域、跨境傳輸、存取權限、保存期限及資安要求，並完成實際驗收。設定開關依業主要求開啟，但正式前台須待安全規則及權限測試通過後才能接入。
 
 ## 上線步驟
 
@@ -29,11 +29,11 @@
 <script type="module">
 import * as telemetry from './admin/telemetry.js';
 // 使用者已閱讀且符合核准的瀏覽統計告知／同意時才呼叫：
-// await telemetry.recordView();
+// await telemetry.recordView({analyticsConsent: true});
 </script>
 ```
 
-- 按下開始檢測：在原本 setStep('assessment') 前後呼叫 window.WellnessTelemetry?.beginAssessment({allowStorage: 已取得明確保存作答同意的布林值})。開始／完成統計也須符合核准告知；若使用者未同意統計，勿啟動 telemetry。
+- 按下開始檢測：在原本 setStep('assessment') 前後呼叫 window.WellnessTelemetry?.beginAssessment({analyticsConsent: 已取得明確統計同意的布林值, allowStorage: 已取得明確保存作答同意的布林值})。開始／完成統計也須符合核准告知；若使用者未同意統計，勿啟動 telemetry。
 - 完成檢測（原 submitAndCalculate 中得出 scores、finalTotal、selectedLifeStage 時）：呼叫 await window.WellnessTelemetry?.finishAssessment({questions: QUESTIONS, answers, scores, total: finalTotal, lifeStage: selectedLifeStage, version: '正式核定題庫版本編號'})。應處理錯誤、提示未成功儲存但不影響本地結果。
 - 重新檢測：window.WellnessTelemetry?.resetAssessment()。
 - 題庫需為 {id, dim, text, options:[{val,label}]}，answers 為 id 對應值或複選陣列；保留施測時題目原文及選項文字，避免題庫改版使歷史資料失真。
