@@ -1149,7 +1149,7 @@
                 setLoadingMsg('正在為您繪製家庭財務健康圖譜...');
                 setStep('loading');
 
-                if (fbDb && fbModules) {
+                if (!testMode && fbDb && fbModules) {
                     if (inviteCodeFromUrl) {
                         try {
                             const docRef = fbModules.doc(fbDb, 'assessments', inviteCodeFromUrl);
@@ -1195,6 +1195,7 @@
             };
 
             const handleCompare = async () => {
+                if(testMode){alert('資料收集測試模式不連接原有伴侶配對資料庫。');return;}
                 const code = partnerCodeInput.trim().toUpperCase();
                 if (code.length !== 8) return;
                 setIsCheckingPartner(true);
@@ -1601,10 +1602,10 @@
                                 {!partnerResults ? (
                                     <div className="bg-white rounded-[2rem] shadow-sm border border-[#EBE3E0] p-8 text-center flex flex-col">
                                         <h2 className="font-serif text-2xl font-bold text-[#514343] mb-2">你的部分完成了</h2>
-                                        <p className="text-[#938581] text-sm mb-6">把邀請連結傳給伴侶，對方完成後將直接合併結果。</p>
+                                        <p className="text-[#938581] text-sm mb-6">{testMode ? '資料收集測試模式不寫入原有配對資料庫。' : '把邀請連結傳給伴侶，對方完成後將直接合併結果。'}</p>
                                         <div className="border border-dashed border-[#D4B229] rounded-2xl p-6 bg-[#FCF5CA] mb-6 flex-grow flex flex-col justify-center">
                                             <div className="text-3xl font-bold text-[#D96B70] tracking-widest font-mono mb-4">{myCode}</div>
-                                            <button onClick={() => copyText(window.location.origin + window.location.pathname + "?code=" + myCode, 'link')} className="w-full bg-[#D96B70] text-white rounded-full py-3 text-sm font-bold shadow-md hover:bg-[#C27376] transition mb-2">
+                                            <button onClick={() => copyText(window.location.origin + window.location.pathname + "?code=" + myCode, 'link')} disabled={testMode} className="w-full bg-[#D96B70] text-white rounded-full py-3 text-sm font-bold shadow-md hover:bg-[#C27376] transition mb-2 disabled:opacity-50">
                                                 {copyStatusLink}
                                             </button>
                                         </div>
