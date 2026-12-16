@@ -9,5 +9,6 @@
     "appId": "1:28379826145:web:3940b1dcd1996732c334a0",
     "measurementId": "G-KTCQNWGVM7"
   },
-  "adminEnabled": true
+  "adminEnabled": true,
+  "productionApproved": false
 }
